@@ -19,7 +19,7 @@ LinkedListBuffer::~LinkedListBuffer() {
         n = next;
     }
 }
-
+// Starts from the nearest of head, tail, or cursor to minimize pointer hops
 // Return the node at index i (i == len returns the tail sentinel).
 LinkedListBuffer::Node* LinkedListBuffer::nodeAt(int i) const {
     int fromHead = i;
