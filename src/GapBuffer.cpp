@@ -1,4 +1,6 @@
 #include "GapBuffer.h"
+#include<cstring>
+
 
 GapBuffer::GapBuffer() {
     capacity = 16;               // initial gap size
@@ -33,16 +35,19 @@ void GapBuffer::grow() {
 
 // Slide the gap so that it starts at index pos (0..size()).
 // Cost is O(distance moved): one copy per character crossed.
+// Slide the gap so that it starts at index pos (0..size()).
+// Cost is O(distance moved): one byte copied per character crossed.
 void GapBuffer::moveGap(int pos) {
-    while (gapStart > pos) {          // move gap LEFT
-        gapStart--;
-        gapEnd--;
-        buf[gapEnd] = buf[gapStart];
-    }
-    while (gapStart < pos) {          // move gap RIGHT
-        buf[gapStart] = buf[gapEnd];
-        gapStart++;
-        gapEnd++;
+    if (pos < gapStart) {              // move gap LEFT by n slots
+        int n = gapStart - pos;
+        std::memmove(buf + gapEnd - n, buf + pos, n);
+        gapStart -= n;
+        gapEnd -= n;
+    } else if (pos > gapStart) {       // move gap RIGHT by n slots
+        int n = pos - gapStart;
+        std::memmove(buf + gapStart, buf + gapEnd, n);
+        gapStart += n;
+        gapEnd += n;
     }
 }
 

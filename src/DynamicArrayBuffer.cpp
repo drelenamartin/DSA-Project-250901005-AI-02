@@ -1,4 +1,5 @@
 #include "DynamicArrayBuffer.h"
+#include<cstring>
 
 DynamicArrayBuffer::DynamicArrayBuffer() {
     capacity = 16;
@@ -29,9 +30,7 @@ void DynamicArrayBuffer::insert(char c) {
         grow();
     }
     // Loop from the END backward so we don't overwrite characters.
-    for (int i = len; i > cur; i--) {
-        data[i] = data[i - 1];
-    }
+      std::memmove(data + cur + 1, data + cur, len - cur);
     data[cur] = c;
     len++;
     cur++;
@@ -42,9 +41,7 @@ void DynamicArrayBuffer::remove() {
     if (cur == 0) {
         return;  // nothing before the cursor
     }
-    for (int i = cur; i < len; i++) {
-        data[i - 1] = data[i];
-    }
+       std::memmove(data + cur - 1, data + cur, len - cur);
     len--;
     cur--;
 }
