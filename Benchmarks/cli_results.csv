@@ -1,0 +1,4 @@
+structure,workload,n,ops,time_ms
+array,mixed,25000,10000,2.8751
+list,mixed,25000,10000,28.8294
+gap,mixed,25000,10000,0.655
