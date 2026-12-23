@@ -1,68 +1,168 @@
 # Text Editor Buffer Engine
 
-**Course:** 209111 - Data Structures, Fall 2026 | Institute of Space Technology, Department of Computing
-**Student:** Warisha Bukhari | **Reg. No:** 250901005 | **Section:** AI02 | **Instructor:** Hashim Ayub
+A C++17 implementation and performance comparison of three text-buffer data structures: **Dynamic Array, Doubly Linked List, and Gap Buffer**. This project explores how data structure selection affects text-editing performance under different workloads, with an additional interactive text editor supporting cursor operations and undo/redo.
 
-## Problem Statement
+**Course:** 209111 – Data Structures, Fall 2026
 
-Text editors must insert and delete characters in the middle of large documents without lag. The structure that stores the text decides whether an edit costs O(1) or O(n). This project implements three text buffers from scratch in C++17 and runs identical, seeded edit workloads on each (local typing, scattered edits, mixed), with undo/redo. It measures time (ms) and peak memory (MB) for N = 10k to 200k characters and concludes which structure is best, which is worst, and why.
+**Institute:** Institute of Space Technology, Department of Computing
 
-## Data Structures Compared
+**Student:** Warisha Bukhari
 
-| # | Structure | Role | Strength | Weakness |
-|---|---|---|---|---|
-| 1 | Dynamic Array | Baseline | Compact, O(1) indexing | O(n) shift on every middle edit |
-| 2 | Doubly Linked List (with cursor) | Intermediate | O(1) edit at the cursor | O(n) jumps, 24 bytes per character |
-| 3 | Gap Buffer | Optimized | O(1) local edits, compact | Jump cost grows with distance |
+**Registration No.:** 250901005
 
-All buffers share one interface (`src/TextBuffer.h`) and are written from scratch. Undo/redo uses two from-scratch stacks.
+**Section:** AI02
 
-## Dataset and Workloads
+**Instructor:** Hashim Ayub
+---
 
-- Base text: *Pride and Prejudice* (Project Gutenberg #1342, public domain), saved as `data/book.txt` (not committed, see `.gitignore`).
-- Sizes: N = 10k, 25k, 50k, 100k, 200k characters; 100,000 operations per run (seed 2026).
-- **Local:** jump to the middle, then 65% insert, 25% backspace, 10% small cursor move.
-- **Scattered:** every edit is preceded by a random jump.
-- **Mixed:** 80% local edits, 20% random jumps.
-- Method: 1 warm-up and 5 timed runs, median reported. Correctness check: all three structures must end with identical text.
+## 1. Problem Statement
 
-## Repository Structure
+Text editors frequently insert and delete characters at different positions in a document. The underlying data structure determines how efficiently these operations can be performed.
 
+This project implements three text-buffer structures from scratch in C++17 and compares their performance using identical, seeded workloads:
+
+1. Dynamic Array
+2. Doubly Linked List with cursor
+3. Gap Buffer
+
+The benchmark evaluates local, scattered, and mixed editing patterns for document sizes ranging from 10,000 to 200,000 characters. Execution time and peak memory usage are measured, while correctness is verified by comparing the final text produced by all three structures.
+
+The project also includes an interactive CLI application and an undo/redo mechanism implemented using two stacks.
+
+## 2. Data Structures Compared
+
+| Data Structure | Strength | Limitation |
+|---|---|---|
+| Dynamic Array | Compact storage and O(1) indexing | O(n) shifting for middle edits |
+| Doubly Linked List | O(1) insertion/deletion at an existing cursor node | O(n) cursor jumps and higher memory overhead |
+| Gap Buffer | Efficient local editing and compact storage | Cursor movement across distant positions can be expensive |
+
+All three buffers implement a common interface defined in `src/TextBuffer.h`. The undo/redo functionality uses two custom stacks.
+
+## 3. Dataset and Benchmark Methodology
+
+**Dataset:** Pride and Prejudice, Project Gutenberg #1342 (public domain). The source text is stored locally as `data/book.txt` and is not committed to the repository.
+
+**Document sizes:** 10k, 25k, 50k, 100k and 200k characters.
+
+**Operations:** 100,000 per benchmark run.
+
+**Random seed:** 2026.
+
+### Workloads
+
+- **Local:** 65% insertions, 25% backspaces and 10% small cursor movements around the middle of the document.
+- **Scattered:** Random cursor jumps before editing operations.
+- **Mixed:** 80% local editing and 20% random cursor jumps.
+
+### Measurement procedure
+
+- One warm-up run.
+- Five timed runs.
+- Median execution time reported.
+- Correctness verified by comparing the final text of all three structures.
+
+## 4. Repository Structure
+
+```text
+DSA-Project-250901005-AI-02/
+│
+├── src/
+│   ├── DynamicArrayBuffer.cpp
+│   ├── DynamicArrayBuffer.h
+│   ├── LinkedListBuffer.cpp
+│   ├── LinkedListBuffer.h
+│   ├── GapBuffer.cpp
+│   ├── GapBuffer.h
+│   ├── TextBuffer.h
+│   ├── UndoRedo.cpp
+│   └── UndoRedo.h
+│
+├── Benchmarks/
+│   ├── Workload.cpp
+│   ├── Workload.h
+│   ├── benchmark.cpp
+│   ├── cli.cpp
+│   ├── results.csv
+│   └── cli_results.csv
+│
+├── Tests/
+│   ├── test_array.cpp
+│   ├── test_gap.cpp
+│   ├── test_list.cpp
+│   ├── test_undo.cpp
+│   └── test_workload.cpp
+│
+├── Reports/
+│   ├── Technical report (PDF)
+│   └── Benchmark charts
+│
+├── .gitignore
+└── README.md
 ```
-src/         Buffers, TextBuffer interface, undo/redo
-Benchmarks/  Workload generator, benchmark harness, results.csv
-Tests/       Unit tests for every structure
-Reports/     Technical report (PDF) and charts
-data/        book.txt (download from gutenberg.org, not committed)
+
+## 5. Build and Run
+
+**Requirements:** A C++17-compatible compiler. Tested with GCC 16.2.0 using MSYS2 UCRT64.
+
+Run the following commands from the repository root.
+
+### Compile and run the interactive CLI
+
+```bash
+g++ -std=c++17 -O2 src/DynamicArrayBuffer.cpp src/LinkedListBuffer.cpp src/GapBuffer.cpp src/UndoRedo.cpp Benchmarks/Workload.cpp Benchmarks/cli.cpp -o cli.exe
+./cli.exe
 ```
 
-## Build and Run
+The interactive application supports:
 
-Requires g++ with C++17 (tested with MSYS2 UCRT64, GCC 16.2.0). Run from the repo root.
+- Selecting and switching between buffer structures.
+- Loading a document.
+- Typing and deleting characters.
+- Moving the cursor and displaying text.
+- Undo and redo operations.
+- Running a stress test across all three structures.
+- Exporting CLI stress-test results to CSV.
 
-```
-# Unit tests (example: gap buffer)
+### Run unit tests
+
+Example: Gap Buffer
+
+```bash
 g++ -std=c++17 src/GapBuffer.cpp Tests/test_gap.cpp -o test_gap.exe
 ./test_gap.exe
+```
 
-# Undo/redo tests
+Undo/redo tests:
+
+```bash
 g++ -std=c++17 src/DynamicArrayBuffer.cpp src/LinkedListBuffer.cpp src/GapBuffer.cpp src/UndoRedo.cpp Tests/test_undo.cpp -o test_undo.exe
 ./test_undo.exe
+```
 
-# Full benchmark (writes Benchmarks/results.csv, takes several minutes)
+### Run the full benchmark
+
+```bash
 g++ -std=c++17 -O2 -static src/DynamicArrayBuffer.cpp src/LinkedListBuffer.cpp src/GapBuffer.cpp Benchmarks/Workload.cpp Benchmarks/benchmark.cpp -o benchmark.exe
 ./benchmark.exe 5
+```
 
-# Quick benchmark (1 run, sizes up to 25k)
+Quick benchmark:
+
+```bash
 ./benchmark.exe 1 25000
 ```
 
-## Benchmark Summary
+The full benchmark writes results to `Benchmarks/results.csv`.
 
-Median time in ms for 100,000 operations (Ryzen 3 PRO 3300U, 8 GB RAM, Windows 10 Pro, `-O2`). Full data: `Benchmarks/results.csv`.
+## 6. Benchmark Results
 
-| Workload | N | Array | Linked List | Gap Buffer |
-|---|---|---|---|---|
+Median execution time in milliseconds for 100,000 operations.
+
+**Test environment:** AMD Ryzen 3 PRO 3300U, 8 GB RAM, Windows 10 Pro, GCC `-O2`.
+
+| Workload | N | Dynamic Array | Linked List | Gap Buffer |
+|---|---:|---:|---:|---:|
 | Local | 10k | 12.8 | 8.2 | **1.0** |
 | Local | 25k | 30.9 | 8.6 | **1.0** |
 | Local | 50k | 60.3 | 8.6 | **1.0** |
@@ -79,26 +179,46 @@ Median time in ms for 100,000 operations (Ryzen 3 PRO 3300U, 8 GB RAM, Windows 1
 | Mixed | 100k | 105.3 | 5047.0 | **20.9** |
 | Mixed | 200k | 205.4 | 15263.7 | **40.9** |
 
-Peak memory at N = 200k (mixed): Array 0.38 MB, Gap Buffer 0.38 MB, Linked List 5.31 MB.
+### Peak memory usage
 
-## Verdict
+At N = 200,000 characters under the mixed workload:
 
-- **Best: Gap Buffer.** Fastest in all 15 configurations; flat ~1 ms on local typing.
-- **Worst: Doubly Linked List.** 23x to 267x slower than the array on scattered and mixed edits, and 8x to 16x more memory.
-- **Crossover:** the winner depends on the workload mix. The list beats the array on pure local typing, but with 20% random jumps it becomes 23x to 74x slower.
-- See the technical report in `Reports/` for the Big-O analysis, charts and limitations.
+| Structure | Peak Memory |
+|---|---:|
+| Dynamic Array | 0.38 MB |
+| Gap Buffer | 0.38 MB |
+| Doubly Linked List | 5.31 MB |
 
-## Progress
+### Performance observations
 
-- [x] TextBuffer interface
-- [x] Dynamic Array, Doubly Linked List, Gap Buffer (all tested)
-- [x] Undo/redo with two stacks
+- **Gap Buffer:** Fastest in all 15 tested configurations, particularly effective for local editing.
+- **Dynamic Array:** Competitive for scattered editing because of compact storage and efficient indexing, but middle insertions and deletions require shifting elements.
+- **Doubly Linked List:** Performs well for local cursor-based editing but suffers significantly when frequent random cursor jumps are required. Its node-based storage also increases memory consumption.
+- **Workload matters:** The best theoretical operation complexity does not automatically guarantee the best overall performance. Cursor movement and memory overhead also affect real-world results.
+
+## 7. Conclusion
+
+The benchmark results demonstrate that the Gap Buffer provides the strongest overall performance for the tested workloads. Its ability to perform local insertions and deletions efficiently makes it particularly suitable for text editors.
+
+The Dynamic Array offers compact storage and performs better than the Linked List for scattered and mixed editing in these experiments. The Doubly Linked List benefits from local cursor operations but becomes expensive when frequent random jumps are involved.
+
+The project demonstrates the importance of analysing both algorithmic complexity and actual performance through controlled experiments.
+
+## Project Status
+
+- [x] Common TextBuffer interface
+- [x] Dynamic Array implementation
+- [x] Doubly Linked List implementation
+- [x] Gap Buffer implementation
+- [x] Undo/redo using two stacks
 - [x] Seeded workload generator
 - [x] Benchmark harness and results
-- [x] Technical report
-- [ ] Interactive CLI driver
-- [ ] Release tag v1.0-final
+- [x] Unit tests
+- [x] Interactive CLI driver
+- [x] Technical report and benchmark charts
 
 ## AI and Reference Declaration
 
-An AI assistant (Claude by Anthropic) was used for project guidance, code drafting and debugging. All code was compiled, run and tested by the author, and all results come from the author's own benchmark runs. Dataset: Project Gutenberg #1342 (public domain).
+An AI assistant (Claude by Anthropic) was used for project guidance, code drafting and debugging. All code was compiled, run and tested by the author, and all results come from the author's own benchmark runs.
+
+**Dataset:** Project Gutenberg #1342, *Pride and Prejudice* (public domain).
