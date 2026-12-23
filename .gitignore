@@ -19,3 +19,4 @@ data/*.csv
 .idea/
 *.user
 Thumbs.db
+*.eexe
